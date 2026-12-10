@@ -1,0 +1,87 @@
+---
+title: "What Drives NFL Ticket Prices?"
+author: "Ethan Stonecipher"
+output: github_document
+date: "2026-02-11"
+---
+
+```{r}
+nfl_data = read.csv("NFL_2025_Teams.csv")
+```
+
+# Understand the problem & data
+All 32 NFL teams. Is average ticket price driven more by supply (stadium seating capacity) or demand (social media followers, in millions)?
+
+```{r}
+cor(nfl_data$Avg_Ticket_Price, nfl_data$Seating)
+
+cor(nfl_data$Avg_Ticket_Price, nfl_data$Social_Media_Followers)
+```
+```{r}
+plot(Avg_Ticket_Price ~ Seating, data = nfl_data, main = 'Avg Ticket Price vs. Seating Capacity')
+```
+```{r}
+plot(Avg_Ticket_Price ~ Social_Media_Followers, data = nfl_data, main = 'Avg Ticket Price vs. Social Media Followers')
+```
+
+
+# Model 1: Ticket Price vs. Seating Capacity
+```{r}
+model1 = lm(Avg_Ticket_Price ~ Seating, data = nfl_data)
+model1
+```
+```{r}
+summary(model1)
+```
+
+## Diagnostic Checking
+```{r}
+plot(model1$residuals~model1$fitted.values, main = 'Residuals vs. Fitted Values', xlab = 'Fitted Values', ylab = 'Residuals')
+```
+
+
+```{r}
+hist(model1$residuals, xlab = 'Residuals', main = 'Histogram of Residuals')
+```
+```{r}
+qqnorm(model1$residuals)
+
+```
+```{r}
+shapiro.test(model1$residuals)
+```
+
+# Model 2: Ticket Price vs. Social Media Followers
+```{r}
+model2 = lm(Avg_Ticket_Price ~ Social_Media_Followers, data = nfl_data)
+model2
+```
+
+```{r}
+summary(model2)
+```
+
+## Diagnostic Checking
+```{r}
+plot(model2$residuals~model2$fitted.values, main = 'Residuals vs. Fitted Values', xlab = 'Fitted Values', ylab = 'Residuals')
+```
+```{r}
+hist(model2$residuals, xlab = 'Residuals', main = 'Histogram of Residuals')
+```
+```{r}
+qqnorm(model2$residuals)
+
+```
+```{r}
+shapiro.test(model2$residuals)
+```
+
+# Model Deployment
+Seating capacity is not a significant predictor (p = 0.305), but social media followers is (p = 0.006, R² = 0.225), so Model 2 is used to predict the Kansas City Chiefs' average ticket price.
+
+```{r}
+chiefs = data.frame(Social_Media_Followers = c(10.30))
+chiefs
+predict(model2, chiefs)
+```
+The Chiefs have 10.30 million social media followers. The model predicts an average ticket price of \$348.89, while the actual price is \$409.43, so the model underestimates by about \$60.54.
